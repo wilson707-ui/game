@@ -684,7 +684,43 @@ function drawBossBody(B){
   limb(s*r*.92,r*.02,hx,hy,r*.6,r*.6,r*.3,lt,-s);ctx.fillStyle=lt;ctx.beginPath();ctx.arc(hx,hy,r*.23,0,6.283);ctx.fill()}
  ctx.restore();
 }
-function drawHero(){
+function drawHero(){if(setg.hero==="full")drawHeroFull();else drawHeroBall()}
+function drawHeroBall(){
+ const T=performance.now()/1000,sp=Math.min(1,Math.hypot(P.vx,P.vy)/3.5),r=P.r*1.35,ph=T*14,bob=Math.sin(ph)*sp*1.8,x=P.x,y=P.y+bob,C=CH(),hue=SKINS[skin].h;
+ ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(P.x,P.y+r*1.05,r*.85,r*.26,0,0,6.283);ctx.fill();
+ if(IMGS.player)img(IMGS.player,x,y,P.r*1.35);
+ else{
+  if(C.hat===2&&(sp>.1||P.haste>0)){for(const s of[-1,1]){const fl=r*(.45+Math.random()*.4);ctx.fillStyle="#ffb02e";ctx.beginPath();ctx.moveTo(x-r*.8+s*r*.12,y+r*.55);ctx.lineTo(x-r*.8-s*r*.02,y+r*.55);ctx.lineTo(x-r*.85+s*r*.05,y+r*.55+fl);ctx.closePath();ctx.fill()}}
+  ctx.fillStyle="#2a2f45";for(const s of[-1,1]){const st=Math.sin(ph+(s>0?0:Math.PI))*sp*4;ctx.beginPath();ctx.ellipse(P.x+s*r*.38+st*.3,P.y+r*.98-Math.abs(st)*.25,r*.28,r*.17,0,0,6.283);ctx.fill()}
+  ctx.save();ctx.translate(x,y);
+  if(P.dash>0){const da=Math.atan2(P.dy,P.dx);ctx.rotate(da);ctx.scale(1.35,.78);ctx.rotate(-da)}else{const id=Math.sin(T*3)*.03;ctx.scale(1+id+sp*.05,1-id-sp*.05)}
+  ctx.fillStyle="#8e98ae";ctx.beginPath();ctx.roundRect(-r*.92,-r*.05,r*.5,r*.85,6);ctx.fill();
+  const sg=ctx.createLinearGradient(0,r*.1,0,r*.95);sg.addColorStop(0,"#f2f5fb");sg.addColorStop(1,"#bcc5dc");ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(0,r*.52,r*.68,r*.5,0,0,6.283);ctx.fill();
+  ctx.fillStyle="hsl("+hue+",75%,55%)";ctx.beginPath();ctx.arc(0,r*.55,r*.16,0,6.283);ctx.fill();
+  if(C.hat===3){ctx.fillStyle="#7d869c";for(const s of[-1,1]){ctx.beginPath();ctx.arc(s*r*.74,r*.38,r*.28,0,6.283);ctx.fill()}}
+  const hg=ctx.createRadialGradient(-r*.3,-r*.5,r*.1,0,-r*.1,r);hg.addColorStop(0,"#ffffff");hg.addColorStop(1,"#c2cadf");
+  ctx.shadowColor="hsl("+hue+",100%,65%)";ctx.shadowBlur=14;ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,-r*.12,r*.92,0,6.283);ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle=C.bandana;ctx.lineWidth=r*.15;ctx.lineCap="butt";ctx.beginPath();ctx.arc(0,-r*.12,r*.92,Math.PI*1.22,Math.PI*1.78);ctx.stroke();
+  const vg=ctx.createLinearGradient(0,-r*.7,0,r*.45);vg.addColorStop(0,"#1a2c5a");vg.addColorStop(1,"#0a1330");ctx.fillStyle=vg;ctx.beginPath();ctx.ellipse(0,-r*.1,r*.7,r*.52,0,0,6.283);ctx.fill();
+  ctx.strokeStyle="#ffffff66";ctx.lineWidth=2.4;ctx.lineCap="round";ctx.beginPath();ctx.arc(0,-r*.1,r*.58,Math.PI*1.12,Math.PI*1.45);ctx.stroke();
+  const ex=r*.26,ey=-r*.08,er=r*.2,ox=Math.cos(P.angle),oy=Math.sin(P.angle),hurtP=P.inv>0,bl=(T%3.6)<.11;
+  for(const s of[-1,1])eye(s*ex,ey,er,ox,oy,hurtP?2:bl?1:0,s,"#9fe8ff");
+  if(C.hat===1){ctx.strokeStyle="#ff5b5b";ctx.lineWidth=2;ctx.beginPath();ctx.arc(ex,ey,er*1.55,0,6.283);ctx.stroke()}
+  ctx.strokeStyle="#7d869c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r*.55,-r*.85);ctx.lineTo(r*.72,-r*1.22);ctx.stroke();ctx.fillStyle=Math.floor(T*2)%2?"#ff5b5b":"#ffb3b3";ctx.beginPath();ctx.arc(r*.72,-r*1.22,r*.09,0,6.283);ctx.fill();
+  ctx.restore();
+ }
+ ctx.save();ctx.translate(P.x,P.y+bob*.5);ctx.rotate(P.angle);if(Math.cos(P.angle)<0)ctx.scale(1,-1);
+ const g=GUNS[cur],kick=P.flash>0?-4*Math.min(1,P.flash/70):0,gx=r*.62+kick,gl=g.big?30:26,gh=g.big?13:10;
+ ctx.fillStyle="#14142b";ctx.beginPath();ctx.roundRect(gx-2,-gh/2-2,gl+4,gh+4,5);ctx.fill();
+ ctx.fillStyle=g.color;ctx.beginPath();ctx.roundRect(gx,-gh/2,gl,gh,4);ctx.fill();
+ ctx.fillStyle="#ffffff77";ctx.fillRect(gx+3,-gh/2+2,gl-6,2);
+ ctx.fillStyle=g.color;ctx.shadowColor=g.color;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(gx+gl,0,gh*.28,0,6.283);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle="#e8ecf7";ctx.strokeStyle="#14142b";ctx.lineWidth=1.5;
+ for(const hx of[gx+4,gx+gl*.55]){ctx.beginPath();ctx.arc(hx,gh*.35,r*.24,0,6.283);ctx.fill();ctx.stroke()}
+ if(P.flash>0){ctx.shadowColor="#fff";ctx.shadowBlur=20;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(gx+gl+8,0,g.big?14:7,0,6.283);ctx.fill();ctx.shadowBlur=0}
+ ctx.restore();
+}
+function drawHeroFull(){
  const T=performance.now()/1000,sp=Math.min(1,Math.hypot(P.vx,P.vy)/3.5),r=P.r*1.4,ph=T*14,bob=Math.abs(Math.sin(ph))*sp*1.6,x=P.x,y=P.y+r*.1-bob,C=CH(),hue=SKINS[skin].h;
  const a=P.angle,ca=Math.cos(a),sa=Math.sin(a),fl=ca<0?-1:1,g=GUNS[cur],kick=P.flash>0?-4*Math.min(1,P.flash/70):0,gl=g.big?30:26,gh=g.big?13:10,gx=r*.5+kick,chY=r*.15;
  ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(P.x,P.y+r*1.78,r*.9,r*.26,0,0,6.283);ctx.fill();
@@ -864,7 +900,7 @@ function bindStick(id,kind){
 }
 bindStick("stkL","move");bindStick("stkR","aim");
 function mkEl(tag,txt,cls){const d=document.createElement(tag);if(txt)d.textContent=txt;if(cls)d.className=cls;return d}
-let lava=[],lvs={t:0,k:0,c:0,mc:0,hits:0},SR=55,lvStars=[],Q={dk:"",wk:"",d:[],w:[]},setg={ss:112,so:100,lefty:false,dmg:true,vib:true};
+let lava=[],lvs={t:0,k:0,c:0,mc:0,hits:0},SR=55,lvStars=[],Q={dk:"",wk:"",d:[],w:[]},setg={ss:112,so:100,lefty:false,dmg:true,vib:true,hero:"ball"};
 try{const v=JSON.parse(localStorage.getItem("balls_set")||"null");if(v)Object.assign(setg,v)}catch(e){}
 try{lvStars=JSON.parse(localStorage.getItem("balls_stars")||"[]")||[]}catch(e){}
 try{const v=JSON.parse(localStorage.getItem("balls_quests")||"null");if(v&&v.d)Q=v}catch(e){}
@@ -956,6 +992,7 @@ function openSet(){
  tg("وضع اليد اليسرى (تبديل الجهات)",setg.lefty,()=>{setg.lefty=!setg.lefty;applySet();saveSet()});
  tg("الاهتزاز",vibOn,()=>{setg.vib=!vibOn;applySet();saveSet()});
  tg("أرقام الضرر فوق الأعداء",setg.dmg,()=>{setg.dmg=!setg.dmg;saveSet()});
+ {const d=mkEl("div","","it");d.appendChild(mkEl("span","شكل البطل"));const hb=mkEl("button",setg.hero==="full"?"كامل بأطراف":"كروي");hb.onclick=()=>{setg.hero=setg.hero==="full"?"ball":"full";saveSet();sfx("click");openSet()};d.appendChild(hb);el.appendChild(d)}
  const rt=mkEl("button","إعادة عرض الشرح","big alt");rt.onclick=()=>{try{localStorage.removeItem("balls_tut")}catch(e){}showToast("يظهر الشرح عند الدخول للقاعدة")};el.appendChild(rt);
  el.appendChild(mkEl("div","📦 نسخ احتياطي للتقدم","sec"));
  const ta=document.createElement("textarea");ta.id="bk";ta.placeholder="الصق الرمز هنا للاسترجاع";el.appendChild(ta);
